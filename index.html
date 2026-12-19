@@ -7,16 +7,16 @@
 <meta name="description" content="MyChoice counts the days you live without a habit you decided to leave behind. Support and privacy policy.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23123c2c'/%3E%3Cpath d='M20 33l8 9 17-20' fill='none' stroke='%23fbf6e6' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light;--ink:#000;--paper:#fff;--row:#2f4a1612;--line:#1d2b1259;--glow:0 0 3px #fffdeee6,0 0 10px #fffdeecc,0 0 22px #fffdee99;--gold:#f2d27a;--pad:clamp(18px,3vw,36px)}
+:root{color-scheme:light;--ink:#000;--paper:#fff;--row:#ffffff66;--line:#1d2b1259;--glow:0 0 3px #fffd,0 0 9px #fffc,0 0 20px #fff9;--gold:#f2d27a;--pad:clamp(18px,3vw,36px)}
 *{box-sizing:border-box;min-width:0}
-html{background:#fdfbf3;scroll-behavior:smooth;scroll-padding-top:124px;-webkit-text-size-adjust:100%}
+html{background:#87c4f2;scroll-behavior:smooth;scroll-padding-top:124px;-webkit-text-size-adjust:100%}
 body{position:relative;margin:0;color:var(--ink);font:500 17px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Noto Sans",sans-serif;letter-spacing:-.01em;overflow-x:clip}
 a{color:inherit}
 :focus-visible{outline:3px solid #1f8a63;outline-offset:3px}
 #field{position:absolute;inset:0;z-index:-1;pointer-events:none}
-#bg{position:sticky;top:0;display:block;width:100%;height:100vh;height:100lvh;background:linear-gradient(#fdfbf3,#fbeec9 55%,#b9c97f 72%,#94b554)}
+#bg{position:sticky;top:0;display:block;width:100%;height:100vh;height:100lvh;background:linear-gradient(#87c4f2,#dbf0fb 62%,#75ad40 66%,#4d8524)}
 @supports(-webkit-touch-callout:none){#bg{height:calc(100lvh + 130px)}}
-header{position:sticky;top:0;z-index:2;background:#fefcf3;display:flex;align-items:center;gap:26px;padding:20px var(--pad)}
+header{position:sticky;top:0;z-index:2;background:linear-gradient(#87c4f2fc 72%,#87c4f2d9 88%,#87c4f200);display:flex;align-items:center;gap:26px;padding:20px var(--pad)}
 .logo{font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-.03em;text-decoration:none;margin-inline-end:auto}
 nav{display:flex;gap:26px}
 nav a{text-decoration:none;font-weight:600;padding:10px 0}
@@ -28,7 +28,7 @@ h1 span{display:block;width:max-content}
 .intro{display:grid;grid-template-columns:1fr minmax(0,420px);gap:32px;align-items:start;padding:32px var(--pad) 0}
 .pill{display:inline-block;background:#000;color:#fff;text-decoration:none;border-radius:99px;padding:10px 24px 12px;font-size:clamp(20px,2.2vw,26px);line-height:1.2;letter-spacing:-.03em}
 .pill:hover{background:#123c2c}
-.lead{margin:0;font-size:clamp(22px,2.7vw,32px);line-height:1.15;letter-spacing:-.035em}
+.lead{margin:0;text-shadow:var(--glow);font-size:clamp(22px,2.7vw,32px);line-height:1.15;letter-spacing:-.035em}
 .gallery{margin:clamp(52px,7vw,96px) 0 clamp(60px,8vw,110px)}
 #shots{display:flex;gap:clamp(18px,2.6vw,36px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);padding:4px var(--pad) 22px;scrollbar-width:none;cursor:grab}
 #shots::-webkit-scrollbar{display:none}
@@ -376,15 +376,33 @@ render(pick());
   const prog=(v,f)=>{const p=g.createProgram();for(const [k,code] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const x=g.createShader(k);g.shaderSource(x,code);g.compileShader(x);g.attachShader(p,x)}g.linkProgram(p);return g.getProgramParameter(p,g.LINK_STATUS)?p:null};
   const HILL=`float hill(float x){return .335+.022*sin(x*2.1+.6)+.011*sin(x*5.3+2.);}`;
   const sky=g&&prog(`attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`,`precision highp float;varying vec2 v;uniform float asp,t;${HILL}
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float puff(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
+// One cloud: a soft ellipse with a flatter base, its edge broken up by noise
+float cloud(vec2 p,vec2 c,vec2 r,float n){vec2 q=p-c;q.y*=q.y<0.?2.1:1.;return 1.-length(q/r)+(n-.5)*1.7;}
+float sky(vec2 p){
+  float w=asp+1.1,n=puff(p*vec2(5.,7.)+vec2(t*.012,t*.006)),m;
+  float a=mod(asp*.18+t*.0050,w)-w*.5,b=mod(asp*.86+t*.0036,w)-w*.5,c=mod(asp*.55+.75+t*.0028,w)-w*.5;
+  m=max(cloud(p,vec2(a,.60),vec2(.30,.10),n),cloud(p,vec2(b,.76),vec2(.25,.085),n));
+  return max(m,cloud(p,vec2(c,.475),vec2(.22,.05),n));
+}
 void main(){
-  float x=(v.x-.5)*asp;
-  vec3 c=mix(vec3(.984,.905,.69),vec3(.995,.985,.95),smoothstep(.3,.92,v.y));
-  float sun=length(vec2(x-asp*.27,(v.y-.5)*1.1));
-  c=mix(c,vec3(1.,.975,.88),exp(-sun*sun*9.)*.85);
-  float far=hill(x+3.)+.035;
-  c=mix(c,vec3(.80,.83,.62),smoothstep(far+.004,far-.004,v.y)*.75);
-  float h=hill(x);
-  c=mix(c,mix(vec3(.50,.66,.29),vec3(.74,.80,.50),smoothstep(.0,.33,v.y)),smoothstep(h+.004,h-.004,v.y));
+  float x=(v.x-.5)*asp,h=hill(x),far=hill(x+3.)+.035;
+  vec3 c=mix(vec3(.86,.945,.985),vec3(.53,.77,.95),smoothstep(.34,.93,v.y));
+  if(v.y>h-.01){
+    vec2 at=asp<.8?vec2(asp*.5-.085,.71):vec2(asp*.5-.17,.79),p=vec2(x,v.y);
+    float d=length(p-at),R=asp<.8?.030:.043;
+    c=mix(c,vec3(1.,.97,.80),.75*exp(-d*d*70.)+.22*exp(-d*3.4));
+    c=mix(c,mix(vec3(1.,.985,.86),vec3(1.,.94,.62),smoothstep(0.,R,d)),smoothstep(R+.007,R-.007,d));
+    float m=sky(p),k=smoothstep(.02,.34,m);
+    if(k>0.){
+      float shade=smoothstep(-.05,.75,sky(p+normalize(at-p)*.028));
+      c=mix(c,mix(vec3(1.),vec3(.86,.915,.96),shade*.6),k*.96);
+    }
+    c=mix(c,mix(vec3(.47,.70,.36),vec3(.60,.78,.45),smoothstep(.30,.42,v.y)),smoothstep(far+.002,far-.002,v.y));
+  }
+  c=mix(c,mix(vec3(.30,.52,.14),vec3(.46,.68,.25),smoothstep(0.,.33,v.y)),smoothstep(h+.002,h-.002,v.y));
   float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
   gl_FragColor=vec4(c+(n-.5)/200.,1.);
 }`);
@@ -407,13 +425,13 @@ void main(){
   float shape=pow(1.-u,.75)*(.55+.45*smoothstep(0.,.25,u))*(1.-.45*dry);
   at+=q.y*wide*shape*vec2(cos(an),-sin(an));
   gl_Position=vec4(at.x/(asp*.5),at.y*2.-1.,0.,1.);
-  vec3 low=mix(vec3(.64,.73,.42),vec3(.43,.60,.23),smoothstep(0.,.75,d));
-  vec3 top=mix(vec3(.82,.86,.58),mix(vec3(.60,.76,.34),vec3(.78,.84,.44),p.z),smoothstep(0.,.5,d));
+  vec3 low=mix(vec3(.42,.64,.23),vec3(.31,.53,.13),smoothstep(0.,.75,d));
+  vec3 top=mix(vec3(.58,.77,.32),mix(vec3(.45,.72,.20),vec3(.66,.82,.28),p.z),smoothstep(0.,.5,d));
   col=mix(low,top,smoothstep(.05,1.,u));
   float sun=exp(-pow((x-asp*.27)/(asp*.38+.1),2.));
-  col+=vec3(.17,.14,.05)*u*u*(.25+.75*sun)*(.45+.9*w);
-  col=mix(col,vec3(.86,.80,.50),dry*u*.8);
-  col=mix(col,vec3(.90,.87,.64),(1.-smoothstep(0.,.4,d))*.45);
+  col+=vec3(.15,.13,.03)*u*u*(.25+.75*sun)*(.45+.9*w);
+  col=mix(col,vec3(.84,.82,.46),dry*u*.6);
+  
 }`,`precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}`);
   if(grass){
     const buf=g.createBuffer(),quad=g.createBuffer(),N=innerWidth<700?3600:7000,SEG=6;
