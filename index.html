@@ -7,15 +7,16 @@
 <meta name="description" content="MyChoice counts the days you live without a habit you decided to leave behind. Support and privacy policy.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23123c2c'/%3E%3Cpath d='M20 33l8 9 17-20' fill='none' stroke='%23fbf6e6' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light;--ink:#000;--paper:#fff;--row:#2f4a1612;--line:#1d2b1238;--glow:0 0 2px #fffdf4cc,0 0 14px #fffdf4e6,0 0 30px #fffdf4b3;--gold:#f2d27a;--pad:clamp(18px,3vw,36px)}
+:root{color-scheme:light;--ink:#000;--paper:#fff;--row:#2f4a1612;--line:#1d2b1259;--glow:0 0 3px #fffdeee6,0 0 10px #fffdeecc,0 0 22px #fffdee99;--gold:#f2d27a;--pad:clamp(18px,3vw,36px)}
 *{box-sizing:border-box;min-width:0}
 html{background:#fdfbf3;scroll-behavior:smooth;scroll-padding-top:124px;-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);font:500 17px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Noto Sans",sans-serif;letter-spacing:-.01em;overflow-x:clip}
+body{position:relative;margin:0;color:var(--ink);font:500 17px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Noto Sans",sans-serif;letter-spacing:-.01em;overflow-x:clip}
 a{color:inherit}
 :focus-visible{outline:3px solid #1f8a63;outline-offset:3px}
-#bg{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;background:linear-gradient(#fdfbf3,#f8ebc4 55%,#8fa45a 75%,#3f6429);z-index:-1;pointer-events:none}
-#mist{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(#fdfbf3b0,#fcf8ea 45%,#fbf7e8)}
-header{position:sticky;top:0;z-index:2;background:#fffdf5b8;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;align-items:center;gap:26px;padding:20px var(--pad)}
+#field{position:absolute;inset:0;z-index:-1;pointer-events:none}
+#bg{position:sticky;top:0;display:block;width:100%;height:100vh;height:100lvh;background:linear-gradient(#fdfbf3,#fbeec9 55%,#b9c97f 72%,#94b554)}
+@supports(-webkit-touch-callout:none){#bg{height:calc(100lvh + 130px)}}
+header{position:sticky;top:0;z-index:2;background:#fefcf3;display:flex;align-items:center;gap:26px;padding:20px var(--pad)}
 .logo{font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-.03em;text-decoration:none;margin-inline-end:auto}
 nav{display:flex;gap:26px}
 nav a{text-decoration:none;font-weight:600;padding:10px 0}
@@ -72,7 +73,7 @@ details p{margin:0;padding:0 0 30px;max-width:42em;font-size:18px}
 .mail{font-size:clamp(19px,3.2vw,38px);letter-spacing:-.04em;text-underline-offset:.16em;text-decoration-thickness:2px;overflow-wrap:anywhere}
 #privList{list-style:none;margin:0 0 26px;padding:0}
 #privList li{padding:20px 0}
-.small{font-size:15px;color:#2c2f27;margin:0 0 8px}
+.small{font-size:15px;color:#1c1f18;margin:0 0 8px}
 footer{background:#000;color:#fff;padding:clamp(56px,8vw,100px) var(--pad) 34px;display:flow-root}
 footer nav{justify-content:flex-end;flex-wrap:wrap}
 footer h2{margin:clamp(50px,8vw,96px) 0 26px}
@@ -85,7 +86,7 @@ footer h2{margin:clamp(50px,8vw,96px) 0 26px}
 </style>
 </head>
 <body>
-<canvas id="bg" aria-hidden="true"></canvas><div id="mist" aria-hidden="true"></div>
+<div id="field" aria-hidden="true"><canvas id="bg"></canvas></div>
 <header>
 <a class="logo" href="#top">MyChoice</a>
 <nav><a href="#questions" data-t="q">Questions</a><a href="#support" data-t="supH">Support</a><a href="#privacy" data-t="privH">Privacy Policy</a></nav>
@@ -368,17 +369,6 @@ sel.addEventListener("change",()=>render(sel.value));
 addEventListener("resize",()=>{fit();arrows()});
 render(pick());
 
-// Morning mist settles on the meadow while there is text to read, and lifts at the top and above the footer
-{
-  const mist=document.getElementById("mist"),priv=document.getElementById("privacy"),cl=v=>Math.max(0,Math.min(1,v));
-  const set=()=>{
-    const vh=innerHeight,cap=document.querySelector("figcaption").getBoundingClientRect().top,end=priv.getBoundingClientRect().bottom;
-    const k=Math.min(cl((1.28*vh-cap)/(.28*vh)),cl((end-.22*vh)/(.45*vh)));
-    mist.style.opacity=(.6*k*k*(3-2*k)).toFixed(3);
-  };
-  addEventListener("scroll",set,{passive:true});addEventListener("resize",set);sel.addEventListener("change",set);set();
-}
-
 // Living background: a meadow in the wind
 {
   const c=document.getElementById("bg"),g=c.getContext("webgl",{antialias:true,alpha:false,powerPreference:"low-power"});
@@ -394,7 +384,7 @@ void main(){
   float far=hill(x+3.)+.035;
   c=mix(c,vec3(.80,.83,.62),smoothstep(far+.004,far-.004,v.y)*.75);
   float h=hill(x);
-  c=mix(c,mix(vec3(.17,.29,.10),vec3(.66,.73,.42),smoothstep(.0,.33,v.y)),smoothstep(h+.004,h-.004,v.y));
+  c=mix(c,mix(vec3(.50,.66,.29),vec3(.74,.80,.50),smoothstep(.0,.33,v.y)),smoothstep(h+.004,h-.004,v.y));
   float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
   gl_FragColor=vec4(c+(n-.5)/200.,1.);
 }`);
@@ -417,11 +407,11 @@ void main(){
   float shape=pow(1.-u,.75)*(.55+.45*smoothstep(0.,.25,u))*(1.-.45*dry);
   at+=q.y*wide*shape*vec2(cos(an),-sin(an));
   gl_Position=vec4(at.x/(asp*.5),at.y*2.-1.,0.,1.);
-  vec3 low=mix(vec3(.50,.60,.30),vec3(.10,.22,.07),smoothstep(0.,.75,d));
-  vec3 top=mix(vec3(.78,.82,.52),mix(vec3(.42,.60,.20),vec3(.66,.72,.28),p.z),smoothstep(0.,.5,d));
+  vec3 low=mix(vec3(.64,.73,.42),vec3(.43,.60,.23),smoothstep(0.,.75,d));
+  vec3 top=mix(vec3(.82,.86,.58),mix(vec3(.60,.76,.34),vec3(.78,.84,.44),p.z),smoothstep(0.,.5,d));
   col=mix(low,top,smoothstep(.05,1.,u));
   float sun=exp(-pow((x-asp*.27)/(asp*.38+.1),2.));
-  col+=vec3(.26,.20,.04)*u*u*(.25+.75*sun)*(.45+.9*w);
+  col+=vec3(.17,.14,.05)*u*u*(.25+.75*sun)*(.45+.9*w);
   col=mix(col,vec3(.86,.80,.50),dry*u*.8);
   col=mix(col,vec3(.90,.87,.64),(1.-smoothstep(0.,.4,d))*.45);
 }`,`precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}`);
